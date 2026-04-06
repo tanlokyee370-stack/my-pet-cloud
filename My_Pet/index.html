@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的超萌粉色云朵宠物空间</title>
+    <style>
+        :root {
+            --pink-light: #FFE4E1; /* 少女粉底色 */
+            --pink-main: #FFB7C5;  /* 按钮边框粉 */
+            --pink-cloud: #FFF0F5; /* 云朵面板底色 */
+            --heart-color: #ff6b81;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: "Microsoft YaHei", sans-serif;
+            background-image: url('my_background.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: var(--pink-light);
+            /* 隐藏鼠标指针 */
+            cursor: none; 
+        }
+
+        /* 宠物容器：跟随鼠标移动 */
+        #pet-container {
+            position: absolute;
+            width: 250px; 
+            height: auto;
+            pointer-events: auto; 
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: left 0.1s linear, top 0.1s linear; 
+            will-change: left, top;
+            /* 即使在小狗身上也不显示鼠标 */
+            cursor: none; 
+        }
+
+        /* 小狗翻转层 */
+        #dog-flip-wrapper {
+            width: 100%;
+            height: auto;
+            display: flex;
+            justify-content: center;
+            transition: transform 0.2s ease; 
+        }
+
+        #dog-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 10px 15px rgba(255, 183, 197, 0.4));
+        }
+
+        /* --- 重点：纯 CSS 粉色不规则云朵交互面板 --- */
+        .ui-panel {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            /* 初始位置在中心，带有轻微的呼吸浮动效果 */
+            transform: translateX(-50%);
+            
+            /* 云朵的粉色渐变背景 */
+            background: linear-gradient(135deg, #ffffff 0%, var(--pink-cloud) 100%);
+            padding: 30px 60px;
+
+            /* 核心：不规则云朵形状 (八点圆角法) */
+            /* 这里的数值控制了四个角的水平和垂直半径，产生不规则的弧度 */
+            border-radius: 60% 40% 70% 30% / 40% 50% 60% 70%;
+            
+            display: flex;
+            gap: 20px;
+            align-items: center;
+
+            /* 云朵的柔和粉色外发光 (呼吸灯效果) */
+            box-shadow: 0 10px 30px rgba(255, 183, 197, 0.6), 
+                        inset 0 -8px 15px rgba(255, 255, 255, 0.8);
+            border: 4px solid #ffffff; 
+            z-index: 1000;
+            
+            /* 在按钮区域恢复鼠标显示，方便点击 */
+            cursor: auto; 
+
+            /* 添加上下浮动的动画 */
+            animation: cloudFloat 4s ease-in-out infinite;
+        }
+
+        /* 云朵上下浮动动画 */
+        @keyframes cloudFloat {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* 气泡感立体按钮 */
+        .btn {
+            background-color: #ffffff;
+            border: 3px solid var(--pink-main);
+            padding: 12px 25px;
+            border-radius: 30px; 
+            color: #ff85a1;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            /* 卡通厚底阴影 */
+            box-shadow: 0 5px 0 var(--pink-main); 
+            position: relative;
+            top: 0;
+            white-space: nowrap;
+            outline: none;
+        }
+
+        .btn:hover {
+            background-color: var(--pink-light);
+            transform: scale(1.05);
+            box-shadow: 0 7px 0 var(--pink-main);
+        }
+
+        .btn:active {
+            top: 5px; /* 按下感 */
+            box-shadow: 0 0px 0 var(--pink-main);
+        }
+
+        /* 气泡文字 */
+        .bubble {
+            position: absolute;
+            top: -10px; 
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            display: none;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(255, 183, 197, 0.2);
+            color: #ff85a1;
+            z-index: 101;
+            border: 2px solid #ffffff;
+        }
+
+        /* 爱心特效 */
+        .heart {
+            position: fixed;
+            pointer-events: none;
+            color: var(--heart-color);
+            z-index: 9999;
+            user-select: none;
+            font-size: 24px;
+            animation: heart-fly 1s ease-out forwards;
+        }
+
+        @keyframes heart-fly {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translate(-50%, -200%) scale(1.8) rotate(20deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pet-container">
+        <div class="bubble" id="dog-bubble">汪！</div>
+        <div id="dog-flip-wrapper">
+            <img src="my_dog.png" alt="我的小狗" id="dog-img">
+        </div>
+    </div>
+
+    <div class="ui-panel" id="ui-box">
+        <button class="btn" onclick="interact('这照片拍得真好看！')">夸奖 👍</button>
+        <button class="btn" onclick="interact('泡泡好舒服~')">洗澡 🛁</button>
+        <button class="btn" onclick="interact('我们要去哪儿？')">出发 🚗</button>
+    </div>
+
+    <script>
+    const dogContainer = document.getElementById('pet-container');
+    const dogFlipWrapper = document.getElementById('dog-flip-wrapper');
+    const bubble = document.getElementById('dog-bubble');
+    const uiBox = document.getElementById('ui-box');
+    let lastX = 0;
+
+    document.addEventListener('mousemove', (e) => {
+        const rect = uiBox.getBoundingClientRect();
+        const mouseX = e.clientX;
+        const mouseY = e.clientY;
+
+        let targetX = mouseX - (dogContainer.offsetWidth / 2);
+        let targetY = mouseY - (dogContainer.offsetHeight / 2);
+
+        // 更加精准的碰撞检测：减小检测边距
+        const isInsideX = mouseX > rect.left - 5 && mouseX < rect.right + 5;
+        const isInsideY = mouseY > rect.top - 5;
+
+        if (isInsideX && isInsideY) {
+            // 将小狗停靠在云朵上沿，+20px 左右可以产生“踩入感”
+            targetY = rect.top - dogContainer.offsetHeight + 20;
+        }
+
+        dogContainer.style.left = targetX + 'px';
+        dogContainer.style.top = targetY + 'px';
+
+        if (mouseX > lastX) {
+            dogFlipWrapper.style.transform = 'scaleX(1)';
+        } else if (mouseX < lastX) {
+            dogFlipWrapper.style.transform = 'scaleX(-1)';
+        }
+        lastX = mouseX;
+    });
+
+    dogContainer.addEventListener('click', (e) => {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤️';
+        heart.className = 'heart';
+        heart.style.left = e.clientX + 'px';
+        heart.style.top = e.clientY + 'px';
+        heart.style.fontSize = (Math.random() * 15 + 20) + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => { heart.remove(); }, 1000);
+    });
+
+    function interact(text) {
+        bubble.innerText = text;
+        bubble.style.display = 'block';
+        const isFlipped = dogFlipWrapper.style.transform.includes('scaleX(-1)');
+        const currentFlipStyle = isFlipped ? 'scaleX(-1)' : 'scaleX(1)';
+        dogFlipWrapper.style.transition = 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        dogFlipWrapper.style.transform = `${currentFlipStyle} scale(1.2)`;
+        setTimeout(() => {
+            bubble.style.display = 'none';
+            dogFlipWrapper.style.transform = currentFlipStyle;
+        }, 3000); 
+    }
+</script>
+</body>
+</html>
